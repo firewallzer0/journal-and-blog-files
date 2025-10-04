@@ -1,0 +1,168 @@
+{
+  "name": "Blog Posting",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": "<replace with your username>",
+        "repository": "=<replace with the name of your repo>",
+        "events": [
+          "push"
+        ]
+      },
+      "type": "n8n-nodes-base.gitlabTrigger",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        80
+      ],
+      "id": "46c75718-c901-428c-a485-33ca147577f3",
+      "name": "GitLab Trigger",
+      "webhookId": "23c6f652-ca45-49f8-8654-e1fc188f8811",
+      "alwaysOutputData": false,
+      "notesInFlow": false,
+      "credentials": {
+        "gitlabApi": {
+          "id": "yP1KtMOn1FNM8D5O",
+          "name": "GitLab account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "owner": "<replace with your username>",
+        "repository": "<replace with the name of your repo>",
+        "filePath": "={{ $now.format('yyyy-MM-dd') }}.md",
+        "additionalParameters": {
+          "reference": "main"
+        }
+      },
+      "type": "n8n-nodes-base.gitlab",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        80
+      ],
+      "id": "3951caca-047a-4d74-a9ee-bad94eaa1115",
+      "name": "Get a file",
+      "credentials": {
+        "gitlabApi": {
+          "id": "yP1KtMOn1FNM8D5O",
+          "name": "GitLab account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        80
+      ],
+      "id": "ab9411b3-99b7-4798-a259-e55e2995a582",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "title": "={{ $json.data.removeMarkdown().split(\"\\n\")[0] }}",
+        "additionalFields": {
+          "content": "={{ $json.data.split(\"</h1>\")[1] }}",
+          "status": "draft",
+          "date": "2025-10-03T12:25:43"
+        }
+      },
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        80
+      ],
+      "id": "875b098e-ae16-4701-8b1f-2db071e08300",
+      "name": "Create a post",
+      "credentials": {
+        "wordpressApi": {
+          "id": "12lXAk6YBR2ahjbx",
+          "name": "Wordpress account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        80
+      ],
+      "id": "63b89571-23e3-4c81-b75b-d0c1ae67cd14",
+      "name": "Markdown"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "GitLab Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0006bef1-c15f-4fe6-8784-45977247482c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "389f60600f67f080be478b43bacc4f0df67862ea8e92a92ff74d02b5e617ba32"
+  },
+  "id": "cdtcO4xvXzxsnqbn",
+  "tags": []
+}
